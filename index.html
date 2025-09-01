@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sheet update</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #ecf0f3;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #ecf0f3;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 9px 9px 16px #c5c9cc,
+                  -9px -9px 16px #ffffff;
+      width: 100%;
+      max-width: 950px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    label {
+      font-weight: 600;
+      margin: 10px 0 5px;
+      display: block;
+      color: #444;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #ecf0f3;
+      box-shadow: inset 3px 3px 6px #c5c9cc,
+                  inset -3px -3px 6px #ffffff;
+      margin-bottom: 15px;
+      outline: none;
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      box-shadow: inset 2px 2px 5px #c5c9cc,
+                  inset -2px -2px 5px #ffffff;
+    }
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #ecf0f3;
+      font-weight: bold;
+      margin: 8px;
+      cursor: pointer;
+      box-shadow: 5px 5px 10px #c5c9cc,
+                  -5px -5px 10px #ffffff;
+      transition: 0.2s ease;
+    }
+    button:hover {
+      box-shadow: inset 3px 3px 6px #c5c9cc,
+                  inset -3px -3px 6px #ffffff;
+    }
+    .filter-box {
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 5px 5px 10px #c5c9cc,
+                  -5px -5px 10px #ffffff;
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+    }
+    th {
+      background: #dfe4ea;
+      font-weight: bold;
+    }
+    td {
+      background: #ecf0f3;
+    }
+    a {
+      color: #0077cc;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🎮 Sheet Update</h2>
+
+    <!-- Filter -->
+    <input type="text" id="filter" class="filter-box" placeholder="🔍 Search by VIP Manager">
+
+    <!-- Form -->
+    <label>Gaming ID</label>
+    <input type="text" id="gamingId" placeholder="Enter Gaming ID">
+
+    <label>VIP Manager</label>
+    <select id="vipManager">
+      <option value="">-- Select Manager --</option>
+    </select>
+
+    <!-- Add Manager -->
+    <input type="text" id="newManager" placeholder="➕ Add new manager">
+    <button onclick="addManager()">➕ Add Manager</button>
+
+    <label>Link</label>
+    <input type="text" id="link" placeholder="Paste link here">
+
+    <button onclick="addEntry()">➕ Add Entry</button>
+    <button onclick="downloadCSV()">⬇️ Download Sheet</button>
+
+    <!-- Table -->
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Gaming ID</th>
+          <th>VIP Manager</th>
+          <th>Link</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+  const tableBody = document.querySelector("#dataTable tbody");
+  const vipManagerSelect = document.getElementById("vipManager");
+
+  // Default managers
+  const defaultManagers = ["Rakesh", "Amit", "Priya", "Rahul"];
+  defaultManagers.forEach(name => {
+    let opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    vipManagerSelect.appendChild(opt);
+  });
+
+  // Add new manager
+  function addManager() {
+    const newManager = document.getElementById("newManager").value.trim();
+    if (newManager) {
+      let opt = document.createElement("option");
+      opt.value = newManager;
+      opt.textContent = newManager;
+      vipManagerSelect.appendChild(opt);
+      vipManagerSelect.value = newManager; // auto select new one
+      document.getElementById("newManager").value = "";
+    } else {
+      alert("⚠️ Enter a manager name first!");
+    }
+  }
+
+  // Add entry
+  function addEntry() {
+    const gamingId = document.getElementById("gamingId").value.trim();
+    const vipManager = vipManagerSelect.value.trim();
+    const link = document.getElementById("link").value.trim();
+    const date = new Date().toLocaleString();
+
+    if (!gamingId || !vipManager || !link) {
+      alert("⚠️ Please fill all fields!");
+      return;
+    }
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${gamingId}</td>
+      <td>${vipManager}</td>
+      <td><a href="${link}" target="_blank">${link}</a></td>
+      <td>${date}</td>
+    `;
+    tableBody.appendChild(row);
+
+    // Clear inputs
+    document.getElementById("gamingId").value = "";
+    document.getElementById("link").value = "";
+  }
+
+  // Filter function
+  document.getElementById("filter").addEventListener("keyup", function() {
+    const filterValue = this.value.toLowerCase();
+    const rows = tableBody.getElementsByTagName("tr");
+    for (let row of rows) {
+      const manager = row.cells[1].textContent.toLowerCase();
+      row.style.display = manager.includes(filterValue) ? "" : "none";
+    }
+  });
+
+  // Download CSV
+  function downloadCSV() {
+    let csv = "Gaming ID,VIP Manager,Link,Date\n";
+    const rows = document.querySelectorAll("#dataTable tr");
+    for (let i = 1; i < rows.length; i++) {
+      const cols = rows[i].querySelectorAll("td, th");
+      const row = [];
+      for (let col of cols) {
+        row.push(col.innerText);
+      }
+      csv += row.join(",") + "\n";
+    }
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.setAttribute("href", url);
+    a.setAttribute("download", "GamingID_Report.csv");
+    a.click();
+  }
+</script>
+</body>
+</html>
